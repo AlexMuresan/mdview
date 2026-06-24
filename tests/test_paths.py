@@ -1,4 +1,3 @@
-import pytest
 import os
 from pathlib import Path
 from mdview.paths import is_hidden_path, is_markdown_file, list_children

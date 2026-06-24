@@ -15,7 +15,7 @@ class MdViewApp(App):
     Horizontal {
         height: 1fr;
     }
-    #sidebar {
+    #sidebar-container {
         width: 30;
         border-right: solid $primary;
         background: $surface;
@@ -59,8 +59,8 @@ class MdViewApp(App):
     def compose(self) -> ComposeResult:
         yield Header()
         with Horizontal():
-            with Sidebar(id="sidebar") as sidebar:
-                yield sidebar
+            with Vertical(id="sidebar-container"):
+                yield Sidebar()
             with Vertical(id="main-pane"):
                 yield Preview(id="preview-pane")
                 yield Editor(id="editor-pane")
@@ -68,8 +68,12 @@ class MdViewApp(App):
         yield Footer()
 
     def on_mount(self) -> None:
+        self.call_after_refresh(self._initial_setup)
+
+    def _initial_setup(self) -> None:
         self.query_one(Sidebar).refresh(self.state.root_path, self.state.show_hidden)
         self.update_view_visibility()
+        self.query_one("#status-bar").update(self.get_status_text())
 
     def update_view_visibility(self) -> None:
         preview = self.query_one("#preview-pane", Preview)
@@ -89,7 +93,7 @@ class MdViewApp(App):
 
     def action_toggle_sidebar(self) -> None:
         self.state.sidebar_visible = not self.state.sidebar_visible
-        sidebar = self.query_one("#sidebar")
+        sidebar = self.query_one("#sidebar-container")
         sidebar.display = self.state.sidebar_visible
 
     def action_toggle_hidden(self) -> None:
@@ -100,14 +104,11 @@ class MdViewApp(App):
     def action_toggle_mode(self) -> None:
         if self.state.mode == "view":
             self.state.mode = "edit"
-            # Sync editor with buffer
             if self.buffer:
                 self.query_one("#editor-pane", Editor).update_content(self.buffer.text)
         else:
             self.state.mode = "view"
-            # Sync preview with buffer (or editor if buffer is dirty)
             if self.buffer:
-                # If dirty, we should take text from editor
                 if self.state.dirty:
                     self.buffer.update_text(self.query_one("#editor-pane", Editor).get_content())
                 self.query_one("#preview-pane", Preview).update_content(self.buffer.text)
@@ -131,12 +132,10 @@ class MdViewApp(App):
             if result == "cancel":
                 return
             elif result == "discard":
-                # Discard changes in buffer
                 if self.buffer:
                     self.buffer = None
                 self.state.dirty = False
             elif result == "save":
-                # Save changes in buffer
                 if self.buffer:
                     if self.state.mode == "edit":
                         self.buffer.update_text(self.query_one("#editor-pane", Editor).get_content())
@@ -169,7 +168,7 @@ class MdViewApp(App):
                 self.exit()
             elif result == "discard":
                 self.exit()
-            else:  # cancel
+            else:
                 pass
         else:
             self.exit()
@@ -180,3 +179,4 @@ if __name__ == "__main__":
     root = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
     app = MdViewApp(root)
     app.run()
+

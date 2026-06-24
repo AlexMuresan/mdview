@@ -1,5 +1,3 @@
-import pytest
-from pathlib import Path
 from mdview.markdown_buffer import MarkdownBuffer
 
 def test_load_existing_markdown_file(tmp_path):
