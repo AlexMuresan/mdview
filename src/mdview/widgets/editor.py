@@ -3,9 +3,11 @@ from textual.widgets import TextArea
 from textual.containers import Vertical
 from textual.message import Message
 
+
 class ContentChanged(Message):
     def __init__(self) -> None:
         super().__init__()
+
 
 class Editor(Vertical):
     def compose(self) -> ComposeResult:

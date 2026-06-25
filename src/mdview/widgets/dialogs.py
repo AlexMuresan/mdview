@@ -3,10 +3,17 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Static
 from textual.containers import Vertical
 
+
 class ConfirmDialog(ModalScreen):
+    def __init__(
+        self, prompt: str = "You have unsaved changes. Save before quitting?"
+    ) -> None:
+        super().__init__()
+        self.prompt = prompt
+
     def compose(self) -> ComposeResult:
         with Vertical(id="dialog-container"):
-            yield Static("You have unsaved changes. Save before quitting?", id="dialog-text")
+            yield Static(self.prompt, id="dialog-text")
             yield Button("Save", variant="primary", id="save")
             yield Button("Discard", variant="error", id="discard")
             yield Button("Cancel", variant="default", id="cancel")
